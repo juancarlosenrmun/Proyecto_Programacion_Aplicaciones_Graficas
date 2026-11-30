@@ -312,6 +312,7 @@ namespace PAG {
     }
 
     void GUI::ventanaLuces() {
+        ImGui::PushID("Luces");
         if (abrirSeccion("Luces", lucesAbierto)) {
             try {
                 const char* tipos[] = {"Ambiente", "Puntual", "Direccional", "Foco"};
@@ -382,6 +383,7 @@ namespace PAG {
                 addMensaje(e.what());
             }
         }
+        ImGui::PopID();
     }
 
     void GUI::actualizarEscalaInterfaz() {
@@ -457,21 +459,6 @@ namespace PAG {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
-    }
-
-    /**
-     * @brief Procesa y reenvía los eventos de los botones del ratón a Dear ImGui.
-     * @param button Identificador del botón del ratón.
-     * @param action Estado del botón (GLFW_PRESS o GLFW_RELEASE).
-     */
-    void GUI::procesarBotonRaton(int button, int action) {
-        ImGuiIO& io = ImGui::GetIO();
-
-        if (action == GLFW_PRESS) {
-            io.AddMouseButtonEvent(button, true);
-        }else if (action == GLFW_RELEASE) {
-            io.AddMouseButtonEvent(button, false);
-        }
     }
 
     /**
