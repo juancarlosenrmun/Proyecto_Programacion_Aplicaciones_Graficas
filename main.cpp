@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 // IMPORTANTE: El include de GLAD debe estar siempre ANTES de el de GLFW
 #include <random>
@@ -58,19 +59,15 @@ void key_callback ( GLFWwindow *window, int key, int scancode, int action, int m
 void mouse_button_callback ( GLFWwindow *window, int button, int action, int mods ) {
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         if (action == GLFW_PRESS) {
-            botonIzquierdoPulsado = true;
+            botonIzquierdoPulsado = !ImGui::GetIO().WantCaptureMouse;
             glfwGetCursorPos(window, &xPosAnterior, &yPosAnterior);
         } else if (action == GLFW_RELEASE) {
             botonIzquierdoPulsado = false;
         }
     }
-    PAG::GUI::getInstance().procesarBotonRaton(button, action);
 }
 
 void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
-    // Si la interfaz de ImGui está capturando el ratón, ignoramos el arrastre sobre la escena
-    if (ImGui::GetIO().WantCaptureMouse) return;
-
     if (botonIzquierdoPulsado) {
         float deltaX = static_cast<float>(xpos - xPosAnterior);
         float deltaY = static_cast<float>(ypos - yPosAnterior);
@@ -86,6 +83,8 @@ void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
 // del ratón sobre el área de dibujo OpenGL.
 void scroll_callback ( GLFWwindow *window, double xoffset, double yoffset )
 {
+    if (ImGui::GetIO().WantCaptureMouse) return;
+
     PAG::GUI::getInstance().addMensaje("Moviemiento rueda del raton: X = "+std::to_string(xoffset)+" Y = "+std::to_string(yoffset)+"");
     // Arreglo para guardar los componentes (R, G, B, A)
     float colorActual[4];
@@ -149,12 +148,20 @@ int main()
     glfwWindowHint ( GLFW_CONTEXT_VERSION_MAJOR, 4 ); // siguientes activan un contexto
     glfwWindowHint ( GLFW_CONTEXT_VERSION_MINOR, 3 ); // OpenGL Core Profile 4.3.
 
-    // - Definimos el puntero para guardar la dirección de la ventana de la aplicación y
-    // la creamos
-    GLFWwindow *window;
-    // - Tamaño, título de la ventana, en ventana y no en pantalla completa,
-    // sin compartir recursos con otras ventanas.
-    window = glfwCreateWindow ( 1280, 720, "PAG Project", nullptr, nullptr );
+    // La ventana maximizada usa el área útil del monitor. Al restaurarla queda espacio alrededor.
+    int anchoVentana = 1280;
+    int altoVentana = 720;
+    if (GLFWmonitor* monitor = glfwGetPrimaryMonitor()) {
+        int anchoDisponible = 0;
+        int altoDisponible = 0;
+        glfwGetMonitorWorkarea(monitor, nullptr, nullptr, &anchoDisponible, &altoDisponible);
+        if (anchoDisponible > 0 && altoDisponible > 0) {
+            anchoVentana = std::max(1, anchoDisponible * 4 / 5);
+            altoVentana = std::max(1, altoDisponible * 4 / 5);
+        }
+    }
+    glfwWindowHint(GLFW_MAXIMIZED, GLFW_TRUE);
+    GLFWwindow* window = glfwCreateWindow(anchoVentana, altoVentana, "PAG Project", nullptr, nullptr);
     // - Comprobamos si la creación de la ventana ha tenido éxito.
     if ( window == nullptr )
     {
@@ -190,11 +197,14 @@ int main()
     {
         PAG::Renderer::getInstance().inicializar();
 
+        int anchoFramebuffer = 0;
+        int altoFramebuffer = 0;
+        glfwGetFramebufferSize(window, &anchoFramebuffer, &altoFramebuffer);
+        framebuffer_size_callback(window, anchoFramebuffer, altoFramebuffer);
+
         PAG::Renderer::getInstance().mostrarInformacionGL();
 
-        //PAG::Renderer::getInstance().notificarCargarShader("../pag04");
-
-        PAG::GUI::getInstance().addMensaje("Shader y modelo cargados con exito");
+        PAG::GUI::getInstance().addMensaje("Renderizado inicializado.");
     }catch (std::exception &e)
     {
         PAG::GUI::getInstance().addMensaje(e.what());
@@ -219,6 +229,10 @@ int main()
 
     // - Una vez terminado el ciclo de eventos, liberar recursos
     std::cout << "Finishing application pag prueba" << std::endl;
+
+    PAG::Renderer::destruirInstancia();
+    PAG::GUI::getInstance().finalizar();
+
     glfwDestroyWindow ( window ); // - Cerramos y destruimos la ventana de la aplicación.
     window = nullptr;
     glfwTerminate (); // - Liberamos los recursos que ocupaba GLFW.

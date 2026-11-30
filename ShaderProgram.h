@@ -36,12 +36,18 @@ namespace PAG {
             // Activa el shader program en la GPU (glUseProgram)
             void activar() const;
 
+            // Subrutinas
+            bool tieneSubrutinaFragmento(const std::string& nombre) const;
+            void seleccionarSubrutinaFragmento(const std::string& nombre) const;
+
             // Consulta si el programa está compilado y listo
             bool estaListo() const { return idSP != 0; }
 
             GLuint getIdProgram() const { return idSP; }
 
             void setUniformMat4(const std::string& nombre, const glm::mat4& matriz) const;
+            void setUniformVec3(const std::string& nombre, const glm::vec3& vector) const;
+            void setUniformFloat(const std::string& nombre, float valor) const;
     };
 }
 
