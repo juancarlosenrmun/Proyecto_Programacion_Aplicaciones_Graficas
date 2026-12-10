@@ -22,7 +22,9 @@ add_executable(${PROJECT_NAME} ${MY_FILES} ${GLAD_FILES} ${IMGUI_FILES}
         Modelo.cpp
         Modelo.h
         Luz.cpp
-        Luz.h)
+        Luz.h
+        Textura.cpp
+        Textura.h)
 
 target_include_directories( ${PROJECT_NAME} PUBLIC GLAD/include ImGui/include )
 
