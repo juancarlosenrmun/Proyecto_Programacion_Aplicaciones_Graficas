@@ -10,6 +10,9 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <string>
 #include <vector>
+#include <memory>
+#include <utility>
+#include "Textura.h"
 #include "ShaderProgram.h"
 
 namespace PAG {
