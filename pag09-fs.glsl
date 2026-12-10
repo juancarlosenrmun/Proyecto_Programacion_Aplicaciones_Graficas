@@ -47,7 +47,7 @@ vec3 difusaYEspecular(vec3 l) {
     vec3 r = reflect(-l, n);
     float especular = pow(max(dot(r, v), 0.0), uShininess);
 
-    return uId * uKd * cosTheta + uIs * uKs * especular;
+    return uId * colorBase(uKd) * cosTheta + uIs * uKs * especular;
 }
 
 subroutine(fCalcularColor)
@@ -57,12 +57,12 @@ return vec4(1.0, 0.0, 0.0, 1.0);
 
 subroutine(fCalcularColor)
 vec4 colorSolido() {
-return vec4(uKd, 1.0);
+return vec4(colorBase(uKd), 1.0);
 }
 
 subroutine(fCalcularColor)
 vec4 luzAmbiente() {
-return vec4(uIa * uKa, 1.0);
+return vec4(uIa * colorBase(uKa), 1.0);
 }
 
 subroutine(fCalcularColor)
