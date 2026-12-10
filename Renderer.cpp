@@ -101,6 +101,9 @@ namespace PAG {
         shaderProgram.setUniformMat4("mVis", mVis);
         shaderProgram.setUniformMat4("mProy", camara.getMatrizProyeccion());
 
+        shaderProgram.setUniformInt("uTextura", 0); //El sampler lee la unidad 0
+        const bool modoAlambre = modoVisualizacion == ModoVisualizacion::ALAMBRE; // Logica de dibujo
+
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glPolygonMode(GL_FRONT_AND_BACK, modoAlambre ? GL_LINE : GL_FILL);
 
@@ -146,7 +149,16 @@ namespace PAG {
             shaderProgram.setUniformVec3("uKd", material.Kd);
             shaderProgram.setUniformVec3("uKs", material.Ks);
             shaderProgram.setUniformFloat("uShininess", material.shininess);
+
+            const Textura* textura = modelo->getTextura(); //se actualiza por modelo y pasada de luz
+            const bool usarTextura = modoVisualizacion == ModoVisualizacion::TEXTURA &&
+                                    textura != nullptr;
+
+            shaderProgram.setUniformInt("uUsarTextura", usarTextura ? 1 : 0);
+
+            if (usarTextura) textura->activar(GL_TEXTURE0);
             modelo->dibujar(shaderProgram);
+            if (usarTextura) glBindTexture(GL_TEXTURE_2D, 0);
         }
     }
 
