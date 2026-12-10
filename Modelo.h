@@ -34,6 +34,8 @@ namespace PAG {
         private:
             std::string nombre;
             Material material; //Material asociado al modelo
+            bool coordenadasUVCompletas = false;
+            std::unique_ptr<Textura> textura;
             GLuint idVAO = 0;
             GLuint idVBO = 0;
             GLuint idIBO = 0;
@@ -52,6 +54,14 @@ namespace PAG {
             // Deshabilitar copia del mismo modelo
             Modelo(const Modelo&) = delete;
             Modelo& operator=(const Modelo&) = delete;
+
+            bool tieneUV() const { return coordenadasUVCompletas; }
+
+            const Textura* getTextura() const { return textura.get(); }
+
+            void setTextura(std::unique_ptr<Textura> nueva) {
+                textura = std::move(nueva);
+            }
 
             void dibujar(const ShaderProgram& shader);
 
