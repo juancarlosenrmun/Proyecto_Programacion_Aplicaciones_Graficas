@@ -8,7 +8,7 @@ find_package(OpenGL REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 
-file( GLOB MY_FILES *.cpp )
+file(GLOB MY_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 file( GLOB GLAD_FILES GLAD/src/*.c )
 file( GLOB IMGUI_FILES ImGui/src/*.cpp )
 
