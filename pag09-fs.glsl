@@ -3,7 +3,11 @@
 in salidaVS {
     vec3 posicionV;
     vec3 normalV;
+    vec2 uvV;
 } entrada;
+
+uniform sampler2D uTextura;
+uniform bool uUsarTextura;
 
 uniform vec3 uKa;
 uniform vec3 uKd;
@@ -22,6 +26,12 @@ out vec4 colorFragmento;
 
 subroutine vec4 fCalcularColor();
 subroutine uniform fCalcularColor uMetodoColorElegido;
+
+vec3 colorBase(vec3 componenteMaterial) {
+    return uUsarTextura
+        ? texture(uTextura, entrada.uvV).rgb
+        : componenteMaterial;
+}
 
 vec3 direccionUnitaria(vec3 v) {
     float longitud2 = dot(v, v);
