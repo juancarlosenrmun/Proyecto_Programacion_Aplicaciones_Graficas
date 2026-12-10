@@ -6,9 +6,12 @@
 #include <string>
 
 
-class Textura
+namespace PAG
 {
-};
+    class Textura
+    {
+    };
+}
 
 
 #endif //PROYECTO_PAG_TEXTURA_H
