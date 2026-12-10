@@ -32,7 +32,7 @@ En esta práctica se ha extendido el motor gráfico desacoplando la interfaz de 
 En esta práctica se ha avanzado en el pipeline de renderizado desacoplando los archivos GLSL de C++ y añadiendo soporte para múltiples atributos por vértice (posición y color interpolado).
 
 ### 1. Carga Dinámica de Shaders GLSL desde Disco
-* **Extracción a Archivos Externos:** El código GLSL se ha extraído a los archivos independientes `pag08-vs.glsl` (Vertex Shader) y `pag08-fs.glsl` (Fragment Shader).
+* **Extracción a Archivos Externos:** El código GLSL se ha extraído a los archivos independientes `pag09-vs.glsl` (Vertex Shader) y `pag09-fs.glsl` (Fragment Shader).
 * **Lectura Dinámica (`cargarArchivoTexto`):** Se implementó el método auxiliar privado en `PAG::Renderer` para leer el código fuente de los shaders en tiempo de ejecución utilizando `std::ifstream` y `std::stringstream`.
 * **Verificación de Errores (`comprobarComprobacionShader` y `comprobarEnlazadoProgram`):** Se agregaron métodos de control que consultan la bitácora de OpenGL (`glGetShaderInfoLog` y `glGetProgramInfoLog`) y lanzan excepciones `std::runtime_error` en caso de fallos de compilación o enlazado.
 
@@ -162,6 +162,28 @@ En esta versión se ha añadido soporte para cuatro tipos de fuentes luminosas y
 
 ---
 
+## Versión 09: Texturas
+
+En esta versión se incorpora la aplicación de imágenes PNG a los modelos 3D mediante coordenadas de textura, manteniendo los modos de visualización y la iluminación de la escena. La implementación de esta versión se encuentra en la rama `DEV`.
+
+### 1. Carga y Gestión de Texturas
+- **Clase `PAG::Textura`:** Carga imágenes PNG con **LodePNG**, comprueba el tamaño máximo admitido por OpenGL y voltea las filas de la imagen antes de subirla a la GPU.
+- **Configuración de OpenGL:** La textura se almacena en formato RGBA, utiliza repetición en ambos ejes y filtrado lineal con mipmaps. El destructor libera el identificador de OpenGL y se deshabilitan las copias para evitar liberaciones duplicadas.
+- **Asociación al Modelo:** Cada `PAG::Modelo` puede almacenar una textura mediante `std::unique_ptr`; al sustituirla o quitarla se liberan sus recursos.
+
+### 2. Coordenadas UV y Shaders
+- **Carga de OBJ:** Se leen las coordenadas de textura con **tinyobjloader** y se añaden al `Vertice` como `uv`. El atributo 2 del VAO transmite estas coordenadas al Vertex Shader.
+- **Validación:** El modelo registra si todos sus vértices tienen coordenadas UV válidas. La carga de una textura solo se permite para modelos con coordenadas completas.
+- **Shaders `pag09`:** El Vertex Shader pasa las coordenadas al Fragment Shader, que utiliza `uTextura` y `uUsarTextura` para seleccionar el color de la imagen o el color del material. La textura interviene en las componentes ambiente y difusa; la componente especular sigue utilizando el material.
+
+### 3. Renderizado y Controles en Dear ImGui
+- **Modos de visualización:** El panel **Gestor de Modelos** permite seleccionar **Alambre**, **Solido** o **Textura**. En modo textura, los modelos sin imagen asignada conservan el color de su material.
+- **Carga y retirada:** Para el modelo seleccionado se puede introducir una ruta PNG y utilizar los botones **Cargar textura** y **Quitar textura**. Los errores de carga se muestran en la consola de la interfaz.
+- **Patrón Observador:** `PAG::Listener` incorpora notificaciones para cambiar el modo de visualización y cargar o quitar una textura; `PAG::Renderer` gestiona estas operaciones y activa la textura de cada modelo durante el dibujado.
+- **Uso:** Se debe cargar el par de shaders de la práctica mediante **Shader Program**, indicando la ruta base correspondiente a `pag09`, y seleccionar el modo **Textura**.
+
+---
+
 ## Diagrama de Clases UML (Actualizado)
 
 ```mermaid
@@ -175,6 +197,7 @@ classDiagram
   Renderer *-- "0..*" Modelo
   Renderer *-- "0..*" Luz
   Modelo *-- Material
+  Modelo *-- "0..1" Textura
   Modelo ..> Vertice : prepara el VBO
   Luz *-- PropiedadesLuz
   Luz --> TipoLuz
@@ -190,6 +213,9 @@ classDiagram
     +notificarAnadirLuz(tipo)
     +notificarEditarLuz(indice, tipo, propiedades)
     +notificarEliminarLuz(indice)
+    +notificarCambiarModoVisualizacion(modo)
+    +notificarCargarTextura(indice, ruta)
+    +notificarQuitarTextura(indice)
   }
   class Renderer {
     +refrescar()
@@ -219,6 +245,10 @@ classDiagram
   class ShaderProgram {
     +activar()
     +seleccionarSubrutinaFragmento(nombre)
+  }
+  class Textura {
+    -GLuint id
+    +activar(unidad)
   }
   class PropiedadesLuz {
     +bool activa

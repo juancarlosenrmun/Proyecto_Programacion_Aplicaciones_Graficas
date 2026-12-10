@@ -35,7 +35,7 @@ namespace PAG {
             float colorActual[4] = {0.6f, 0.6f, 0.6f, 1.0f}; ///< Estado local del color de fondo.
 
             // Campo para el nombre base del shader
-            std::string nombreShaderBase = "../pag08";
+            std::string nombreShaderBase = "../pag09";
 
             GLFWwindow* ventanaPrincipal = nullptr;
             ImGuiStyle estiloBase;

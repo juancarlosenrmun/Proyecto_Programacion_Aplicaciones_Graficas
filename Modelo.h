@@ -10,13 +10,17 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <string>
 #include <vector>
+#include <memory>
+#include <utility>
+#include "Textura.h"
 #include "ShaderProgram.h"
 
 namespace PAG {
 
     struct Vertice {
         glm::vec3 posicion;
-        glm::vec3 normal{0.0f}; // Color asignado/interpolado
+        glm::vec3 normal{0.0f};
+        glm::vec2 uv{0.0f};
     };
 
     struct Material {
@@ -30,6 +34,8 @@ namespace PAG {
         private:
             std::string nombre;
             Material material; //Material asociado al modelo
+            bool coordenadasUVCompletas = false;
+            std::unique_ptr<Textura> textura;
             GLuint idVAO = 0;
             GLuint idVBO = 0;
             GLuint idIBO = 0;
@@ -48,6 +54,14 @@ namespace PAG {
             // Deshabilitar copia del mismo modelo
             Modelo(const Modelo&) = delete;
             Modelo& operator=(const Modelo&) = delete;
+
+            bool tieneUV() const { return coordenadasUVCompletas; }
+
+            const Textura* getTextura() const { return textura.get(); }
+
+            void setTextura(std::unique_ptr<Textura> nueva) {
+                textura = std::move(nueva);
+            }
 
             void dibujar(const ShaderProgram& shader);
 

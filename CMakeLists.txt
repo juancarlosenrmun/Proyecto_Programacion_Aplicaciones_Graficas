@@ -8,7 +8,7 @@ find_package(OpenGL REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 
-file( GLOB MY_FILES *.cpp )
+file(GLOB MY_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 file( GLOB GLAD_FILES GLAD/src/*.c )
 file( GLOB IMGUI_FILES ImGui/src/*.cpp )
 
@@ -22,7 +22,9 @@ add_executable(${PROJECT_NAME} ${MY_FILES} ${GLAD_FILES} ${IMGUI_FILES}
         Modelo.cpp
         Modelo.h
         Luz.cpp
-        Luz.h)
+        Luz.h
+        Textura.cpp
+        Textura.h)
 
 target_include_directories( ${PROJECT_NAME} PUBLIC GLAD/include ImGui/include )
 

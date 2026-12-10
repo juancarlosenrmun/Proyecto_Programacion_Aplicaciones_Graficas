@@ -212,10 +212,15 @@ namespace PAG {
 
     void GUI::ventanaModelos() {
         if (abrirSeccion("Gestor de Modelos", modelosAbierto)) {
-            // Opción para alternar entre Malla de Alambre y Sólido
-            bool alambre = Renderer::getInstance().isModoAlambre();
-            if (ImGui::Checkbox("Modo alambre", &alambre)) {
-                Renderer::getInstance().setModoAlambre(alambre);
+            //Opcion cambiar modo de visualización
+            int modo = static_cast<int>(Renderer::getInstance().getModoVisualizacion());
+            const char* modos[] = {"Alambre", "Solido", "Textura"};
+
+            if (ImGui::Combo("Visualizacion", &modo, modos, IM_ARRAYSIZE(modos))) {
+                for (auto* listener : listeners) {
+                    listener->notificarCambiarModoVisualizacion(
+                        static_cast<ModoVisualizacion>(modo));
+                }
             }
 
             ImGui::Separator();
@@ -293,6 +298,37 @@ namespace PAG {
                     }
                 }
 
+                ImGui::Separator();
+
+                static std::string rutaTextura = "../texturas/dado.png";
+                ImGui::InputText("Ruta PNG", &rutaTextura);
+
+                if (!mod->tieneUV()) {
+                    ImGui::TextDisabled("El modelo requiere coordenadas UV completas.");
+                }
+
+                ImGui::BeginDisabled(!mod->tieneUV() || rutaTextura.empty());
+                if (ImGui::Button("Cargar textura")) {
+                    try {
+                        for (auto* listener : listeners) {
+                            listener->notificarCargarTextura(
+                                static_cast<std::size_t>(seleccionado), rutaTextura);
+                        }
+                        addMensaje("Textura cargada: " + rutaTextura);
+                    } catch (const std::exception& e) {
+                        addMensaje(e.what());
+                    }
+                }
+                ImGui::EndDisabled();
+
+                ImGui::SameLine();
+                ImGui::BeginDisabled(mod->getTextura() == nullptr);
+                if (ImGui::Button("Quitar textura")) {
+                    for (auto* listener : listeners) {
+                        listener->notificarQuitarTextura(static_cast<std::size_t>(seleccionado));
+                    }
+                }
+                ImGui::EndDisabled();
 
                 ImGui::Spacing();
                 ImGui::Separator();
