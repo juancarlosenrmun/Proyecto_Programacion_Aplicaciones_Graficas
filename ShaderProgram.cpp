@@ -142,4 +142,11 @@ namespace PAG {
             glUniform1f(location, valor);
         }
     }
+
+    void ShaderProgram::setUniformInt(const std::string& nombre, int valor) const {
+        if (idSP == 0) return;
+
+        const GLint ubicacion = glGetUniformLocation(idSP, nombre.c_str());
+        if (ubicacion != -1) glUniform1i(ubicacion, valor);
+    }
 }

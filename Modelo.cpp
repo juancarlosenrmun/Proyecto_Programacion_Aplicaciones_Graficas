@@ -28,6 +28,7 @@ namespace PAG {
         std::vector<Vertice> verticesTotales;
         std::vector<GLuint> indicesTotales;
         GLuint idx = 0;
+        bool uvCompletas = true;
 
         // Recorremos todas las formas (shapes) del modelo
         for (const auto& shape : shapes) {
@@ -57,6 +58,14 @@ namespace PAG {
                         vertice.normal = glm::vec3(attrib.normals[baseNormal], attrib.normals[baseNormal + 1],
                                                   attrib.normals[baseNormal + 2]);
                     }
+                    if (indice.texcoord_index >= 0 && static_cast<std::size_t>(indice.texcoord_index) < attrib.texcoords.size() / 2) {
+                        const auto baseUV = 2 * static_cast<std::size_t>(indice.texcoord_index);
+                        vertice.uv = glm::vec2(attrib.texcoords[baseUV],
+                                              attrib.texcoords[baseUV + 1]);
+                    } else {
+                        uvCompletas = false;
+                    }
+
                     necesitaNormal[j] = !(glm::dot(vertice.normal, vertice.normal) > 0.0f);
                 }
 
@@ -77,6 +86,7 @@ namespace PAG {
             }
         }
 
+        coordenadasUVCompletas = uvCompletas && !verticesTotales.empty();
         crearBuffers(verticesTotales, indicesTotales);
     }
 
@@ -107,6 +117,10 @@ namespace PAG {
         // Atributo 1: Normal
         glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertice), (void*)offsetof(Vertice, normal));
         glEnableVertexAttribArray(1);
+
+        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertice),
+                      reinterpret_cast<const void*>(offsetof(Vertice, uv)));
+        glEnableVertexAttribArray(2);
 
         glBindVertexArray(0);
     }

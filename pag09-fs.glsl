@@ -3,7 +3,11 @@
 in salidaVS {
     vec3 posicionV;
     vec3 normalV;
+    vec2 uvV;
 } entrada;
+
+uniform sampler2D uTextura;
+uniform bool uUsarTextura;
 
 uniform vec3 uKa;
 uniform vec3 uKd;
@@ -23,6 +27,12 @@ out vec4 colorFragmento;
 subroutine vec4 fCalcularColor();
 subroutine uniform fCalcularColor uMetodoColorElegido;
 
+vec3 colorBase(vec3 componenteMaterial) {
+    return uUsarTextura
+        ? texture(uTextura, entrada.uvV).rgb
+        : componenteMaterial;
+}
+
 vec3 direccionUnitaria(vec3 v) {
     float longitud2 = dot(v, v);
     return longitud2 > 0.0 ? v * inversesqrt(longitud2) : vec3(0.0);
@@ -37,7 +47,7 @@ vec3 difusaYEspecular(vec3 l) {
     vec3 r = reflect(-l, n);
     float especular = pow(max(dot(r, v), 0.0), uShininess);
 
-    return uId * uKd * cosTheta + uIs * uKs * especular;
+    return uId * colorBase(uKd) * cosTheta + uIs * uKs * especular;
 }
 
 subroutine(fCalcularColor)
@@ -47,12 +57,12 @@ return vec4(1.0, 0.0, 0.0, 1.0);
 
 subroutine(fCalcularColor)
 vec4 colorSolido() {
-return vec4(uKd, 1.0);
+return vec4(colorBase(uKd), 1.0);
 }
 
 subroutine(fCalcularColor)
 vec4 luzAmbiente() {
-return vec4(uIa * uKa, 1.0);
+return vec4(uIa * colorBase(uKa), 1.0);
 }
 
 subroutine(fCalcularColor)

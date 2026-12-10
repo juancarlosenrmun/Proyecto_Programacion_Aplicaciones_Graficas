@@ -43,7 +43,7 @@ namespace PAG
 
             // Colección de modelos 3D en la escena
             std::vector<std::unique_ptr<Modelo>> modelos;
-            bool modoAlambre = true; ///< Modo de dibujado (GL_LINE/GL_FILL)
+            ModoVisualizacion modoVisualizacion = ModoVisualizacion::ALAMBRE;
 
             // El constructor es privado para evitar que se cree el objeto desde otros módulos
             Renderer();
@@ -76,8 +76,14 @@ namespace PAG
             const Camara& getCamara() const { return camara; }
 
             const std::vector<std::unique_ptr<Modelo>>& getModelos() const { return modelos; }
-            bool isModoAlambre() const { return modoAlambre; }
-            void setModoAlambre(bool activo) { modoAlambre = activo; }
+            ModoVisualizacion getModoVisualizacion() const { return modoVisualizacion; }
+
+            void notificarCambiarModoVisualizacion(ModoVisualizacion modo) override {
+                    modoVisualizacion = modo;
+                }
+
+            void notificarCargarTextura(std::size_t indice, const std::string& ruta) override;
+            void notificarQuitarTextura(std::size_t indice) override;
 
             void notificarCambioColor(float r, float g, float b, float a) override;
             void notificarCargarShader(const std::string &nombreBase) override;
