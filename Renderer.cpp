@@ -246,6 +246,21 @@ namespace PAG {
         }
     }
 
+    void Renderer::notificarCargarTextura(std::size_t indice, const std::string& ruta) {
+        auto& modelo = *modelos.at(indice);
+
+        if (!modelo.tieneUV()) {
+            throw std::runtime_error(
+                "El modelo no tiene coordenadas UV completas: " + modelo.getNombre());
+        }
+
+        modelo.setTextura(std::make_unique<Textura>(ruta));
+    }
+
+    void Renderer::notificarQuitarTextura(std::size_t indice) {
+        modelos.at(indice)->setTextura(nullptr);
+    }
+
     void Renderer::notificarCargarModelo(const std::string& rutaArchivo) {
         auto nuevoModelo = std::make_unique<Modelo>(rutaArchivo);
         const float offset = static_cast<float>(modelos.size()) * 1.5f;
