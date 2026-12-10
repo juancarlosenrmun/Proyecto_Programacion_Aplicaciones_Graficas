@@ -8,8 +8,15 @@
 
 namespace PAG
 {
-    class Textura
-    {
+    class Textura{
+        private:
+            GLuint id = 0;
+        public:
+            explicit Textura(const std::string& ruta);
+            ~Textura();
+
+
+
     };
 }
 
