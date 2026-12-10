@@ -14,6 +14,9 @@
 
 
 namespace PAG {
+
+    enum class ModoVisualizacion { ALAMBRE, SOLIDO, TEXTURA };
+
     /**
      * @brief Clase interfaz que deben implementar todos los observadores
      * que deseen recibir notificaciones de eventos de la interfaz (GUI).
@@ -45,6 +48,10 @@ namespace PAG {
             virtual void notificarCargarModelo(const std::string& rutaArchivo) = 0;
             virtual void notificarEliminarModelo(int indice) = 0;
             virtual void notificarTransformarModelo(int indice, glm::vec3 pos, glm::vec3 rot, glm::vec3 esc) = 0;
+
+            virtual void notificarCambiarModoVisualizacion(ModoVisualizacion modo) = 0;
+            virtual void notificarCargarTextura(std::size_t indice, const std::string& ruta) = 0;
+            virtual void notificarQuitarTextura(std::size_t indice) = 0;
 
             virtual void notificarAnadirLuz(TipoLuz tipo) = 0;
             virtual void notificarEditarLuz(std::size_t indice, TipoLuz tipo,
