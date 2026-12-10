@@ -70,4 +70,13 @@ namespace PAG
             throw std::runtime_error("No se pudo subir la textura a OpenGL: " + ruta);
         }
     }
+
+    Textura::~Textura() {
+        glDeleteTextures(1, &id);
+    }
+
+    void Textura::activar(GLenum unidad) const {
+        glActiveTexture(unidad);
+        glBindTexture(GL_TEXTURE_2D, id);//Vinculamos textura
+    }
 }
